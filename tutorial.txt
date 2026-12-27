@@ -1,0 +1,217 @@
+============================================================
+ TUTORIAL APLIKASI "MY BEST TALENT"
+ Sistem Pendaftaran dan Pemantauan Kuota Ekstrakurikuler
+ Praktikum Pemrograman Berbasis Multiplatform
+============================================================
+
+DESKRIPSI SINGKAT
+My Best Talent adalah aplikasi multiplatform yang memudahkan siswa
+mendaftar ekstrakurikuler sekaligus memantau ketersediaan kuotanya
+secara langsung, serta membantu pihak sekolah mengelola data peserta
+dengan lebih efisien.
+
+AKUN UNTUK MENCOBA (web dan android)
+  Siswa : siswa@sekolah.id  / siswa123
+  Admin : admin@sekolah.id  / admin123
+Di Android, akun dan pendaftaran tersimpan di HP, sedangkan data
+ekstrakurikuler diambil dari database MySQL di laptop.
+Siswa baru juga dapat membuat akun lewat menu "Belum punya akun? Daftar".
+
+FITUR
+Siswa:
+  - Registrasi dan login
+  - Daftar ekstrakurikuler, pencarian, dan filter kategori
+  - Sisa kuota, progress bar, dan label Tersedia / Penuh
+  - Mendaftar (otomatis nonaktif jika kuota penuh) dan membatalkan
+  - Riwayat dan status pendaftaran
+  - Profil: ubah nama dan kata sandi
+Admin:
+  - Tambah, ubah, dan hapus ekstrakurikuler
+  - Mengatur kuota (tidak boleh lebih kecil dari jumlah peserta)
+  - Melihat daftar peserta tiap ekstrakurikuler
+Catatan: di Android, admin hanya melihat peserta. Tambah dan ubah data
+ekstrakurikuler dilakukan lewat admin.php di laptop.
+
+ATURAN APLIKASI
+  1. Kuota penuh: pendaftaran ditolak.
+  2. Pembatalan membuka kembali satu slot kuota.
+  3. Siswa tidak dapat mendaftar dua kali di ekstrakurikuler yang sama.
+  4. Sisa kuota = kuota - jumlah pendaftaran berstatus "diterima".
+
+------------------------------------------------------------
+ BAGIAN 1. VERSI WEB
+------------------------------------------------------------
+Teknologi : HTML, CSS, JavaScript (tanpa framework).
+Penyimpanan: localStorage browser (data tersimpan di browser yang dipakai).
+
+Struktur folder:
+  web/
+    index.html   -> kerangka halaman
+    style.css    -> tampilan (mendukung mode terang dan gelap)
+    script.js    -> logika aplikasi (login, kuota, daftar, admin)
+    my-best-talent/ -> admin PHP, api.php, ekskul.sql (salin ke C:\laragon\www)
+
+Cara menjalankan:
+  1. Buka folder web.
+  2. Buka file index.html dengan browser (Chrome, Edge, atau Firefox).
+     Cukup klik dua kali. Tidak perlu server.
+  3. Login memakai akun contoh di atas.
+  4. Koneksi internet disarankan agar font Google Fonts termuat.
+     Tanpa internet aplikasi tetap jalan dengan font bawaan.
+
+Catatan:
+  - Untuk mengembalikan data awal: buka Developer Tools (F12) ->
+    Application -> Local Storage -> hapus kunci "mybesttalent.v1",
+    lalu muat ulang halaman.
+
+------------------------------------------------------------
+ BAGIAN 2. VERSI ANDROID (APACHE CORDOVA)
+------------------------------------------------------------
+Teknologi  : HTML, CSS, JavaScript yang dibungkus Apache Cordova.
+Data ekskul: MySQL di laptop, dikirim lewat api.php (format JSON).
+Akun, sesi, pendaftaran: localStorage di HP.
+Alur data  : HP -> internet (devtunnels.ms) -> Port Forwarding VS Code
+             -> Laragon (api.php dan MySQL).
+
+Struktur folder:
+  talent-android\
+    config.xml              -> identitas aplikasi
+    www\
+      index.html            -> kerangka halaman
+      style.css             -> tampilan
+      script.js             -> logika aplikasi
+    platforms\android\      -> dibuat otomatis oleh Cordova
+  C:\laragon\www\my-best-talent\
+    api.php, koneksi.php, admin.php, tambah.php, ubah.php,
+    style.css, ekskul.sql
+
+A. Persiapan (sekali saja)
+  1. Pasang:
+       - Node.js 22 (termasuk npm)
+       - JDK Temurin 17
+       - Android SDK (API 36, Build-Tools 36.0.0, Platform-Tools)
+       - Gradle 8.14.3
+       - Laragon, VS Code, dan akun GitHub
+  2. Atur Environment Variables:
+       JAVA_HOME    -> folder JDK 17
+       ANDROID_HOME -> folder Android SDK
+       Path         -> tambahkan folder platform-tools dan bin Gradle
+  3. Pasang Cordova:   npm install -g cordova@13.0.0
+  4. Buka Command Prompt BARU, lalu periksa satu per satu:
+       node -v
+       java -version
+       echo %JAVA_HOME%
+       echo %ANDROID_HOME%
+       adb version
+       gradle -v
+       cordova -v
+     Semua harus menampilkan versi atau lokasi folder. Jika muncul
+     "not recognized" atau nama variabelnya tercetak ulang, perbaiki
+     dulu sebelum lanjut.
+  5. Siapkan HP Android 8 ke atas, kabel USB data, USB debugging aktif.
+
+B. Menyiapkan database dan API
+  1. Buka Laragon, klik Start All (Apache dan MySQL berjalan).
+  2. Salin folder web/my-best-talent ke C:\laragon\www
+  3. Buka HeidiSQL, lalu jalankan ekskul.sql (database pbmp_talent).
+     Jika database sudah berisi data yang ingin disimpan, lewati.
+  4. Lihat port Apache di Laragon (misalnya 80 atau 8080). Coba di laptop:
+       http://localhost:PORT/my-best-talent/api.php
+     Harus tampil data JSON.
+
+C. Port Forwarding
+  1. Di VS Code, buka panel Ports -> Forward a Port, masuk dengan GitHub.
+  2. Masukkan port Apache dari langkah B.4.
+  3. Klik kanan port -> Port Visibility -> Public.
+  4. Salin alamatnya, lalu buka di browser HP:
+       https://ALAMAT-ANDA/my-best-talent/api.php
+     Harus tampil data JSON.
+  Laragon dan VS Code harus tetap berjalan selama aplikasi dipakai.
+
+D. Membuat proyek Cordova
+  1. Di Command Prompt:
+       cd C:\praktikum-pbp
+       cordova create talent-android com.umg.mybesttalent MyBestTalent
+       cd talent-android
+       cordova platform add android@15.1.0
+       cordova requirements
+  2. Ganti isi folder www dengan index.html, style.css, dan script.js
+     versi Android. Ganti juga config.xml.
+  3. Di script.js, baris pertama diisi alamat dari bagian C
+     (akhiri dengan garis miring):
+       const API='https://ALAMAT-ANDA/my-best-talent/';
+
+  Jika memulai dari script.js versi web, ubah hal berikut:
+     - Hapus data awal ekstrakurikuler (akun contoh tetap).
+     - Ganti kunci penyimpanan localStorage.
+     - Hilangkan tombol tambah, ubah, dan hapus ekskul.
+     - Siapkan variabel status dan tampilkan di halaman daftar ekskul.
+     - Tambahkan di akhir berkas:
+       fetch(API+'api.php')
+        .then(respon=>{if(!respon.ok)throw new Error();return respon.json()})
+        .then(data=>{db.ekskul=data;status="";save();render()})
+        .catch(()=>{db.ekskul=[];status="Data gagal dimuat. Periksa alamat API dan Port Forwarding.";render()});
+
+E. Membangun dan menjalankan aplikasi
+  1. Bangun APK:
+       cordova build android
+     Tunggu sampai muncul BUILD SUCCESSFUL.
+  2. Sambungkan HP, izinkan USB debugging, lalu:
+       adb devices
+       cordova run android --device
+  3. Login memakai akun contoh di atas.
+
+F. File APK untuk dikumpulkan / dipasang di HP
+  Hasil build ada di:
+    platforms\android\app\build\outputs\apk\debug\app-debug.apk
+  Salin ke HP, lalu pasang (izinkan "install dari sumber tidak dikenal").
+  Jika alamat Port Forwarding berubah, perbarui script.js dan bangun ulang.
+
+------------------------------------------------------------
+ ALUR PENGUJIAN SINGKAT VERSI WEB (UNTUK DEMO)
+------------------------------------------------------------
+  1. Login sebagai admin -> tab Kelola -> ubah kuota "Basket" menjadi 1.
+  2. Logout, login sebagai siswa -> daftar "Basket".
+     Kuota menjadi penuh dan tombol berubah menjadi "Kuota penuh".
+  3. Buat akun siswa kedua -> tombol Basket tidak dapat ditekan.
+  4. Kembali ke siswa pertama -> Batalkan Basket.
+     Slot terbuka, siswa kedua dapat mendaftar.
+  5. Login admin -> Kelola -> Peserta untuk melihat daftar peserta.
+
+------------------------------------------------------------
+ ALUR PENGUJIAN SINGKAT VERSI ANDROID
+------------------------------------------------------------
+  1. Di laptop, buka admin.php -> Ubah -> kuota "Basket" menjadi 1.
+  2. Tutup lalu buka lagi aplikasi, login sebagai siswa, daftar "Basket".
+     Tombol siswa lain menjadi "Kuota penuh".
+  3. Buat akun siswa kedua di HP yang sama -> Basket tidak dapat dipilih.
+  4. Siswa pertama membatalkan -> siswa kedua dapat mendaftar.
+  5. Login admin di aplikasi untuk melihat peserta.
+  6. Ubah jadwal Basket di admin.php, buka ulang aplikasi.
+     Jadwal baru tampil di HP.
+
+------------------------------------------------------------
+ MASALAH UMUM (ANDROID)
+------------------------------------------------------------
+  - ERR_CLEARTEXT_NOT_PERMITTED
+    -> gunakan alamat https dari Port Forwarding.
+  - "Data gagal dimuat"
+    -> periksa alamat API, port harus Public, Laragon dan VS Code aktif.
+  - "Gradle: not installed"
+    -> tambahkan folder bin Gradle ke Path.
+  - "cordova.ps1 cannot be loaded"
+    -> gunakan Command Prompt, bukan PowerShell.
+  - Android licenses belum disetujui
+    -> jalankan sdkmanager --licenses
+  - "No devices found"
+    -> jalankan adb devices dan izinkan USB debugging.
+  - Tampilan lama masih muncul
+    -> jalankan ulang cordova run android --device
+  - Data akun/pendaftaran ingin direset
+    -> hapus data aplikasi lewat Pengaturan HP.
+
+------------------------------------------------------------
+ CATATAN PENGEMBANGAN LANJUTAN
+------------------------------------------------------------
+Akun dan kata sandi tersimpan sebagai teks biasa.
+Pengembangan berikutnya: API pendaftaran dan autentikasi di server.
