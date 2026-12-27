@@ -2,6 +2,7 @@
 
 Aplikasi pendaftaran ekstrakurikuler dan pemantauan kuota.
 Linda Nur Fitria (250602053)
+Alfian Fermay Fernando (250602047)
 
 ## Fitur
 - Siswa: daftar akun, login, cari dan filter ekskul, mendaftar atau membatalkan, lihat riwayat
